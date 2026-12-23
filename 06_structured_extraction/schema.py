@@ -21,7 +21,7 @@ extract_invoice_schema = {
         "type": "object",
         "properties": {
             "invoice_number": {
-                "type": "string",
+                "type": ["string", "null"],
                 "description": "Invoice number or identifier exactly as shown on the document.",
             },
             "vendor_name": {
@@ -29,7 +29,7 @@ extract_invoice_schema = {
                 "description": "Vendor or supplier company name.",
             },
             "vendor_address": {
-                "type": "string",
+                "type": ["string", "null"],
                 "description": "Vendor street address, single-line with comma separators.",
             },
             "vendor_phone": {
@@ -52,16 +52,16 @@ extract_invoice_schema = {
                 "type": ["string", "null"],
                 "description": "Purchase order number. Null if not referenced.",
             },
-            # TODO (Step 4): Replace the plain string type with an enum:
-            #   "type": "string",
-            #   "enum": ["net_15", "net_30", "net_45", "net_60",
-            #            "due_on_receipt", "unclear"]
-            #   Use "unclear" when terms are ambiguous or reference
-            #   external agreements.
+
             "payment_terms": {
                 "type": "string",
-                "description": "Payment terms. Use 'unclear' if ambiguous.",
+                "enum": ["net_15", "net_30", "net_45", "net_60",
+                        "due_on_receipt", "unclear"],
+                "description": "Payment terms. Use 'unclear' when terms are ambiguous "
+                "or reference external agreements.",
             },
+
+
             "currency": {
                 "type": "string",
                 "description": "ISO 4217 currency code (e.g., USD, EUR, GBP).",
@@ -112,12 +112,15 @@ extract_invoice_schema = {
                 "type": "number",
                 "description": "Total amount exactly as stated on the invoice.",
             },
-            # TODO (Step 5): Add a calculated_total field here:
-            #   "calculated_total": {
-            #       "type": "number",
-            #       "description": "Sum of line item amounts plus tax. Computed by "
-            #                      "you independently of the stated total.",
-            #   },
+            "calculated_total": {
+                "type": "number",
+                "description": "Sum of line item amounts plus tax. Computed by "
+                "you independently of the stated total.",
+            },
+            "conflict_detected": {
+                "type": "boolean",
+                "description": "True when calculated_total differs from stated_total.",
+            },
 
             # TODO (Step 5): Add a conflict_detected field here:
             #   "conflict_detected": {
@@ -125,47 +128,41 @@ extract_invoice_schema = {
             #       "description": "True when calculated_total differs from stated_total.",
             #   },
 
-            # TODO (Step 4): Replace the plain string with an object that uses
-            #   an enum plus a detail field:
-            #   "category": {
-            #       "type": "object",
-            #       "properties": {
-            #           "value": {
-            #               "type": "string",
-            #               "enum": ["consulting", "office_supplies",
-            #                        "technology", "maintenance", "travel",
-            #                        "utilities", "other"],
-            #               "description": "Best-fit category for this invoice.",
-            #           },
-            #           "detail": {
-            #               "type": ["string", "null"],
-            #               "description": "Explanation when value is 'other'. Null otherwise.",
-            #           },
-            #       },
-            #       "required": ["value"],
-            #   },
-            "category": {
-                "type": "string",
-                "description": "Invoice category (e.g., consulting, office_supplies, "
-                "technology, maintenance, travel, utilities).",
+
+        "category": {
+            "type": "object",
+            "properties": {
+                "value": {
+                    "type": "string",
+                    "enum": ["consulting", "office_supplies",
+                            "technology", "maintenance", "travel",
+                            "utilities", "other"],
+                    "description": "Best-fit category for this invoice.",
+                },
+                "detail": {
+                    "type": ["string", "null"],
+                    "description": "Explanation when value is 'other'. Null otherwise.",
+                },
             },
-            # TODO (Step 9): Add a confidence object here:
-            #   "confidence": {
-            #       "type": "object",
-            #       "properties": {
-            #           "overall": {
-            #               "type": "string",
-            #               "enum": ["high", "medium", "low"],
-            #               "description": "Overall extraction confidence.",
-            #           },
-            #           "flags": {
-            #               "type": "array",
-            #               "items": {"type": "string"},
-            #               "description": "List of fields or issues with reduced confidence.",
-            #           },
-            #       },
-            #       "required": ["overall", "flags"],
-            #   },
+            "required": ["value"],
+        },
+        "confidence": {
+            "type": "object",
+            "properties": {
+                "overall": {
+                    "type": "string",
+                    "enum": ["high", "medium", "low"],
+                    "description": "Overall extraction confidence.",
+                },
+                "flags": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "List of fields or issues with reduced confidence.",
+                },
+            },
+            "required": ["overall", "flags"],
+        },
+
         },
         "required": [
             "invoice_number",
@@ -176,8 +173,11 @@ extract_invoice_schema = {
             "payment_terms",
             "currency",
             "line_items",
-            "stated_total",
+            "stated_total", 
+            "calculated_total", 
+            "conflict_detected",
             "category",
+            "confidence",
         ],
     },
 }
