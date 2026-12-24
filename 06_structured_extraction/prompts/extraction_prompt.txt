@@ -15,6 +15,7 @@ Apply these transformations to ALL extracted data:
 - For payment terms that are ambiguous or reference external agreements, use "unclear".
 - For categories that do not fit the predefined options, use "other" with a brief explanation in the detail field.
 - Always compute calculated_total independently by summing line item amounts plus tax, even when the document states a total. Set conflict_detected to true if they differ.
+- Set invoice_date to null unless the document states a full date (day, month and year) for when the bill was issued. Never guess the day from a month, a bill period or a code such as "12/26".
 
 ## Confidence scoring
 
