@@ -1,3 +1,4 @@
 anthropic
 python-dotenv
 rich>=13.0.0
+pypdf

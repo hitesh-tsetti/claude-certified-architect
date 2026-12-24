@@ -41,8 +41,9 @@ extract_invoice_schema = {
                 "description": "Customer or buyer name.",
             },
             "invoice_date": {
-                "type": "string",
-                "description": "Invoice date normalized to YYYY-MM-DD format.",
+                "type": ["string", "null"],
+                "description": "Invoice date normalized to YYYY-MM-DD format. "
+                "Null if no invoice or bill date is stated.",
             },
             "due_date": {
                 "type": ["string", "null"],

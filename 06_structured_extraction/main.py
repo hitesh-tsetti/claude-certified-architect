@@ -4,6 +4,7 @@ import os
 
 import anthropic
 from dotenv import load_dotenv
+from pypdf import PdfReader
 from rich.console import Console
 from rich.json import JSON
 
@@ -43,8 +44,22 @@ def load_extraction_prompt():
 def load_invoice(filename):
     """Load an invoice document from the invoices/ directory."""
     invoice_path = os.path.join(INVOICES_DIR, filename)
-    with open(invoice_path, "r") as f:
-        content = f.read()
+    if filename.lower().endswith(".pdf"):
+        content = read_pdf_text(invoice_path)
+    else:
+        with open(invoice_path, "r") as f:
+            content = f.read()
+    return content
+
+
+def read_pdf_text(pdf_path):
+    """Return the text layer of a PDF. Scanned pages have none and need OCR."""
+    reader = PdfReader(pdf_path)
+    pages = []
+    for page in reader.pages:
+        page_text = page.extract_text()
+        pages.append(page_text)
+    content = "\n\n".join(pages)
     return content
 
 
@@ -372,7 +387,8 @@ def show_menu(invoice_files):
 
 
 def main():
-    invoice_files = sorted(f for f in os.listdir(INVOICES_DIR) if f.endswith(".txt"))
+    all_files = os.listdir(INVOICES_DIR)
+    invoice_files = sorted(f for f in all_files if f.lower().endswith((".txt", ".pdf")))
     results = {}
 
     clear_screen()
