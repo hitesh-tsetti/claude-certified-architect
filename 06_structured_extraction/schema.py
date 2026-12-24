@@ -42,8 +42,9 @@ extract_invoice_schema = {
             },
             "invoice_date": {
                 "type": ["string", "null"],
-                "description": "Invoice date normalized to YYYY-MM-DD format. "
-                "Null if no invoice or bill date is stated.",
+                "description": "The date the bill was issued, as YYYY-MM-DD. Use it only if the day, month and year "
+                "are all printed in the document. A two-part code such as '12/26' is a month and year, "
+                "not a date, so pass null.",
             },
             "due_date": {
                 "type": ["string", "null"],
