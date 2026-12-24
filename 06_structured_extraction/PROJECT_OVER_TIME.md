@@ -13,6 +13,8 @@ The two bills are not in this repository because they hold account details.
 | 3 | 2026-12-24 | Added PDF support and let `invoice_date` be `null` | `b0813bc` |
 | 4 | 2026-12-24 | Ran the 2 PDF bills and compared the results with the bills | none |
 | 5 | 2026-12-24 | Fixed the invented invoice date | `425d782` |
+| 6 | 2026-12-24 | Added this project log | `0fd242c` |
+| 7 | 2026-12-24 | Merged the lab work into `main` through a pull request | none |
 
 ## Problems from the 2 PDF bills
 
